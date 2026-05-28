@@ -36,7 +36,7 @@ from simpe_pdf import generar_pdf_informe_invitado
  
 load_dotenv()
  
-app = Flask(__name__, template_folder='.')
+app = Flask(__name__, template_folder='.', static_folder='.')
 app.secret_key = os.getenv("FLASK_SECRET_KEY", "simpe-dev-key")
  
 try:
