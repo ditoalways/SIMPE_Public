@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}Solicitar cita | SIMPE{% endblock %}
+
+{% block content %}
+
+<section class="card wellness-hero">
+    <h2>Solicitar cita psicológica</h2>
+    <p class="muted">
+        No es obligatorio completar el registro extendido. Si deseas hablar con un profesional,
+        déjanos tus datos de contacto y el equipo te escribirá para coordinar la cita.
+    </p>
+</section>
+
+<section class="card ayuda-recursos-card">
+    <h3>Recursos de ayuda inmediata</h3>
+    <p class="muted small">Si necesitas apoyo urgente, también puedes usar estos canales:</p>
+    <ul class="ayuda-recursos-lista">
+        {% for enlace in enlaces_ayuda %}
+        <li class="ayuda-recurso-item">
+            <strong>{{ enlace.titulo }}</strong>
+            <p class="muted small">{{ enlace.descripcion }}</p>
+            {% if enlace.url %}
+            <a class="btn btn-secondary btn-sm"
+               href="{{ enlace.url }}"
+               {% if enlace.externo %}target="_blank" rel="noopener noreferrer"{% endif %}>
+                {{ enlace.etiqueta }}
+            </a>
+            {% else %}
+            <span class="ayuda-recurso-hint">{{ enlace.etiqueta }}</span>
+            {% endif %}
+        </li>
+        {% endfor %}
+    </ul>
+</section>
+
+<section class="card">
+    <form method="POST" class="simpe-form solicitar-cita-form">
+
+        <div class="form-row-2">
+            <label>Nombre
+                <input type="text" name="first_name" required>
+            </label>
+            <label>Apellido
+                <input type="text" name="last_name" required>
+            </label>
+        </div>
+
+        <label>Correo electrónico
+            <input type="email" name="email" required>
+        </label>
+
+        <label>Teléfono (solo números)
+            <input type="tel" name="phone" inputmode="numeric" pattern="[0-9]{7,15}" required>
+        </label>
+
+        <label>Edad
+            <input type="number" name="age" min="10" max="99" value="{{ default_age }}" required>
+        </label>
+
+        {% if category == 'institucion_educativa' %}
+        <label>Institución (opcional)
+            <input type="text" name="institution">
+        </label>
+        <label>Grado o programa (opcional)
+            <input type="text" name="grade">
+        </label>
+        {% else %}
+        <label>Empresa (opcional)
+            <input type="text" name="company">
+        </label>
+        <label>Cargo (opcional)
+            <input type="text" name="position">
+        </label>
+        {% endif %}
+
+        <label>Modalidad preferida
+            <select name="modalidad_preferida" required>
+                <option value="presencial">Presencial</option>
+                <option value="virtual">Virtual</option>
+            </select>
+        </label>
+
+        <label>Mensaje para el psicólogo (opcional)
+            <textarea name="mensaje" rows="4"
+                      placeholder="Cuéntanos brevemente por qué deseas la cita o tu disponibilidad…"></textarea>
+        </label>
+
+        <label class="checkbox-row">
+            <input type="checkbox" name="acepto_contacto_cita" value="1" required>
+            <span>
+                Autorizo que me contacten por correo o teléfono para coordinar la cita,
+                según la <a href="{{ url_for('guest_informacion_legal') }}">información legal</a>.
+            </span>
+        </label>
+
+        <div class="row-between" style="margin-top: 16px;">
+            <a class="btn btn-secondary" href="{{ url_for('guest_thanks_anon') }}">Volver</a>
+            <button type="submit" class="btn">Enviar solicitud</button>
+        </div>
+
+    </form>
+</section>
+
+{% endblock %}
+
+{% block extra_body %}
+<style>
+.ayuda-recursos-lista{
+    list-style:none;
+    padding:0;
+    margin:16px 0 0;
+    display:grid;
+    gap:14px;
+}
+.ayuda-recurso-item{
+    border:1px solid #e2e8f0;
+    border-radius:16px;
+    padding:16px;
+    background:#f8fafc;
+}
+.ayuda-recurso-hint{
+    display:inline-block;
+    margin-top:8px;
+    font-size:13px;
+    font-weight:600;
+    color:#1d4ed8;
+}
+.form-row-2{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+}
+@media(max-width:640px){
+    .form-row-2{ grid-template-columns:1fr; }
+}
+</style>
+{% endblock %}

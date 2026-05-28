@@ -1,0 +1,312 @@
+{% extends "base.html" %}
+
+{% block title %}Panel admin | SIMPE{% endblock %}
+
+{% block content %}
+
+{# ── Top bar ─────────────────────────────────────────────── #}
+<header class="simpe-topbar">
+    <div class="simpe-topbar-brand">
+        <span class="simpe-topbar-logo">SIMPE</span>
+        <span class="simpe-topbar-sep">|</span>
+        <span class="simpe-topbar-sub">Panel de administración</span>
+    </div>
+    <div class="simpe-topbar-actions">
+        {% include "admin/_header_tools.html" %}
+        <a class="simpe-btn simpe-btn-ghost" href="{{ url_for('admin_logout') }}">Cerrar sesión</a>
+    </div>
+</header>
+
+{# ── Bienvenida ──────────────────────────────────────────── #}
+<section class="simpe-welcome">
+    <div>
+        <h1 class="simpe-welcome-title">Bienvenido, {{ admin_nombre }}</h1>
+        <p class="simpe-welcome-sub">Evaluaciones de bienestar emocional · seguimiento y análisis</p>
+    </div>
+</section>
+
+{# ── Estadísticas globales ───────────────────────────────── #}
+<div class="simpe-stat-grid">
+    <div class="simpe-stat-card">
+        <div class="simpe-stat-icon simpe-stat-icon--blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+        </div>
+        <div class="simpe-stat-val">{{ total_evaluaciones }}</div>
+        <div class="simpe-stat-lbl">Evaluaciones totales</div>
+    </div>
+    <div class="simpe-stat-card">
+        <div class="simpe-stat-icon simpe-stat-icon--green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+        </div>
+        <div class="simpe-stat-val">{{ total_registros }}</div>
+        <div class="simpe-stat-lbl">Registros de seguimiento</div>
+    </div>
+    <div class="simpe-stat-card">
+        <div class="simpe-stat-icon simpe-stat-icon--amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div class="simpe-stat-val">{{ total_edu }}</div>
+        <div class="simpe-stat-lbl">Módulo educación</div>
+        <div class="simpe-stat-meta">{{ regs_edu }} registros</div>
+    </div>
+    <div class="simpe-stat-card">
+        <div class="simpe-stat-icon simpe-stat-icon--red">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+        </div>
+        <div class="simpe-stat-val">{{ total_emp }}</div>
+        <div class="simpe-stat-lbl">Módulo empresa</div>
+        <div class="simpe-stat-meta">{{ regs_emp }} registros</div>
+    </div>
+</div>
+
+{# ── Módulos ─────────────────────────────────────────────── #}
+<section class="simpe-section">
+    <h2 class="simpe-section-title">Módulos</h2>
+    <div class="simpe-module-grid">
+        <a class="simpe-module-card" href="{{ url_for('admin_modulo', slug='general') }}">
+            <div class="simpe-module-card-icon simpe-module-card-icon--blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <h3 class="simpe-module-card-title">Información general</h3>
+            <p class="simpe-module-card-desc">Evaluaciones y registros de todos los usuarios.</p>
+            <span class="simpe-module-card-meta">{{ total_evaluaciones }} eval. · {{ total_registros }} reg.</span>
+        </a>
+        <a class="simpe-module-card" href="{{ url_for('admin_modulo', slug='educacion') }}">
+            <div class="simpe-module-card-icon simpe-module-card-icon--amber">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <h3 class="simpe-module-card-title">Institución educativa</h3>
+            <p class="simpe-module-card-desc">Estudiantes de 14–17 años.</p>
+            <span class="simpe-module-card-meta">{{ total_edu }} eval. · {{ regs_edu }} reg.</span>
+        </a>
+        <a class="simpe-module-card" href="{{ url_for('admin_modulo', slug='empresa') }}">
+            <div class="simpe-module-card-icon simpe-module-card-icon--green">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"/><path d="M16 21V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v16"/></svg>
+            </div>
+            <h3 class="simpe-module-card-title">Ambiente empresarial</h3>
+            <p class="simpe-module-card-desc">Trabajadores de 18–60 años.</p>
+            <span class="simpe-module-card-meta">{{ total_emp }} eval. · {{ regs_emp }} reg.</span>
+        </a>
+    </div>
+</section>
+
+{# ── Comparativas ────────────────────────────────────────── #}
+<section class="simpe-section">
+    <h2 class="simpe-section-title">Comparativas — encuestas vs. Google Trends</h2>
+    <div class="simpe-chart-grid-2">
+        <div class="simpe-chart-card simpe-chart-card--featured">
+            <div class="simpe-chart-card-header">
+                <h3 class="simpe-chart-title">Educación: estrés escolar</h3>
+                <p class="simpe-chart-note">Malestar en encuestas (14–17 años) e interés de búsqueda «estrés escolar».</p>
+            </div>
+            {% if charts.line_compare_edu.trends_message and not charts.line_compare_edu.trends_available %}
+            <p class="simpe-trends-warn">{{ charts.line_compare_edu.trends_message }}</p>
+            {% endif %}
+            <div class="simpe-chart-legend">
+                <span class="simpe-leg-item"><span class="simpe-leg-dot" style="background:#185FA5"></span>Malestar encuesta</span>
+                <span class="simpe-leg-item"><span class="simpe-leg-dot simpe-leg-dot--dash" style="background:#E24B4A"></span>Google Trends</span>
+            </div>
+            <div class="simpe-chart-wrap simpe-chart-wrap--line">
+                <canvas id="chartLineEdu" role="img" aria-label="Comparativa de estrés escolar en educación semana a semana">Datos comparativos educación.</canvas>
+            </div>
+        </div>
+
+        <div class="simpe-chart-card simpe-chart-card--featured">
+            <div class="simpe-chart-card-header">
+                <h3 class="simpe-chart-title">Empresa: burnout laboral</h3>
+                <p class="simpe-chart-note">Malestar en encuestas (18–60 años) e interés de búsqueda «burnout laboral».</p>
+            </div>
+            {% if charts.line_compare_emp.trends_message and not charts.line_compare_emp.trends_available %}
+            <p class="simpe-trends-warn">{{ charts.line_compare_emp.trends_message }}</p>
+            {% endif %}
+            <div class="simpe-chart-legend">
+                <span class="simpe-leg-item"><span class="simpe-leg-dot" style="background:#3B6D11"></span>Malestar encuesta</span>
+                <span class="simpe-leg-item"><span class="simpe-leg-dot simpe-leg-dot--dash" style="background:#BA7517"></span>Google Trends</span>
+            </div>
+            <div class="simpe-chart-wrap simpe-chart-wrap--line">
+                <canvas id="chartLineEmp" role="img" aria-label="Comparativa de burnout laboral en empresa semana a semana">Datos comparativos empresa.</canvas>
+            </div>
+        </div>
+
+        <div class="simpe-chart-card">
+            <h3 class="simpe-chart-title">Educación: edad y nivel de riesgo</h3>
+            <div class="simpe-chart-legend">
+                <span class="simpe-leg-item"><span class="simpe-leg-dot" style="background:#185FA5"></span>Bajo</span>
+                <span class="simpe-leg-item"><span class="simpe-leg-dot" style="background:#E24B4A"></span>Alto</span>
+            </div>
+            <div class="simpe-chart-wrap simpe-chart-wrap--tall">
+                <canvas id="chartEdadRiesgoEdu" role="img" aria-label="Edad versus riesgo en educación">Distribución de riesgo por edad educación.</canvas>
+            </div>
+        </div>
+
+        <div class="simpe-chart-card">
+            <h3 class="simpe-chart-title">Empresa: edad y nivel de riesgo</h3>
+            <div class="simpe-chart-legend">
+                <span class="simpe-leg-item"><span class="simpe-leg-dot" style="background:#3B6D11"></span>Bajo</span>
+                <span class="simpe-leg-item"><span class="simpe-leg-dot" style="background:#E24B4A"></span>Alto</span>
+            </div>
+            <div class="simpe-chart-wrap simpe-chart-wrap--tall">
+                <canvas id="chartEdadRiesgoEmp" role="img" aria-label="Edad versus riesgo en empresa">Distribución de riesgo por edad empresa.</canvas>
+            </div>
+        </div>
+    </div>
+</section>
+
+{# ── Indicadores ─────────────────────────────────────────── #}
+<section class="simpe-section">
+    <h2 class="simpe-section-title">Indicadores</h2>
+    <div class="simpe-chart-grid-4">
+        <div class="simpe-chart-card">
+            <h3 class="simpe-chart-title">Distribución por entorno</h3>
+            <div class="simpe-chart-legend">
+                <span class="simpe-leg-item"><span class="simpe-leg-dot" style="background:#185FA5"></span>Educación</span>
+                <span class="simpe-leg-item"><span class="simpe-leg-dot" style="background:#3B6D11"></span>Empresa</span>
+            </div>
+            <div class="simpe-chart-wrap">
+                <canvas id="chartPieEntorno" role="img" aria-label="Distribución entre entorno educación y empresa">Distribución por entorno.</canvas>
+            </div>
+        </div>
+
+        <div class="simpe-chart-card">
+            <h3 class="simpe-chart-title">Nivel de bienestar emocional</h3>
+            <div class="simpe-chart-wrap simpe-chart-wrap--tall">
+                <canvas id="chartBarBienestar" role="img" aria-label="Distribución de evaluaciones por nivel de bienestar">Niveles de bienestar.</canvas>
+            </div>
+        </div>
+
+        <div class="simpe-chart-card">
+            <h3 class="simpe-chart-title">Evaluaciones por edad · educación</h3>
+            <div class="simpe-chart-wrap simpe-chart-wrap--tall">
+                <canvas id="chartBarEdadEdu" role="img" aria-label="Evaluaciones por edad en módulo educación">Distribución edad educación.</canvas>
+            </div>
+        </div>
+
+        <div class="simpe-chart-card">
+            <h3 class="simpe-chart-title">Evaluaciones por edad · empresa</h3>
+            <div class="simpe-chart-wrap simpe-chart-wrap--tall">
+                <canvas id="chartBarEdadEmp" role="img" aria-label="Evaluaciones por edad en módulo empresa">Distribución edad empresa.</canvas>
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_body %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+(function () {
+    const CHARTS = {{ charts|tojson }};
+    const base = {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+    };
+
+    function lineOpts() {
+        return {
+            ...base,
+            interaction: { mode: "index", intersect: false },
+            scales: {
+                y: { beginAtZero: true, max: 100, title: { display: true, text: "Índice (0–100)", font: { size: 11 } }, ticks: { font: { size: 11 } } },
+                x: { title: { display: true, text: "Semana", font: { size: 11 } }, ticks: { font: { size: 11 } } },
+            },
+        };
+    }
+
+    function buildLine(id, spec) {
+        const el = document.getElementById(id);
+        if (!el || !spec) return;
+        new Chart(el, {
+            type: "line",
+            data: {
+                labels: spec.labels,
+                datasets: spec.datasets.map((ds, i) => ({
+                    ...ds,
+                    spanGaps: true,
+                    pointRadius: 4,
+                    borderWidth: 2,
+                    fill: i === 0,
+                    backgroundColor: i === 0 ? (ds.borderColor + "18") : "transparent",
+                    borderDash: i === 1 ? [5, 4] : [],
+                })),
+            },
+            options: lineOpts(),
+        });
+    }
+
+    function buildGroupedBar(id, spec) {
+        const el = document.getElementById(id);
+        if (!el || !spec) return;
+        new Chart(el, {
+            type: "bar",
+            data: {
+                labels: spec.labels,
+                datasets: spec.datasets.map((ds) => ({ ...ds, borderWidth: 0, borderRadius: 4 })),
+            },
+            options: {
+                ...base,
+                scales: {
+                    x: { stacked: false, ticks: { font: { size: 11 } } },
+                    y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } }, title: { display: true, text: "Evaluaciones", font: { size: 11 } } },
+                },
+            },
+        });
+    }
+
+    buildLine("chartLineEdu", CHARTS.line_compare_edu);
+    buildLine("chartLineEmp", CHARTS.line_compare_emp);
+    buildGroupedBar("chartEdadRiesgoEdu", CHARTS.bar_edad_riesgo_edu);
+    buildGroupedBar("chartEdadRiesgoEmp", CHARTS.bar_edad_riesgo_emp);
+
+    const pieCtx = document.getElementById("chartPieEntorno");
+    if (pieCtx && CHARTS.pie_entorno) {
+        new Chart(pieCtx, {
+            type: "doughnut",
+            data: {
+                labels: CHARTS.pie_entorno.labels,
+                datasets: [{ data: CHARTS.pie_entorno.data, backgroundColor: ["#185FA5", "#3B6D11"], borderWidth: 0, hoverOffset: 6 }],
+            },
+            options: { ...base, cutout: "62%" },
+        });
+    }
+
+    const barB = document.getElementById("chartBarBienestar");
+    if (barB && CHARTS.bar_bienestar) {
+        new Chart(barB, {
+            type: "bar",
+            data: {
+                labels: CHARTS.bar_bienestar.labels,
+                datasets: [{
+                    label: "Evaluaciones",
+                    data: CHARTS.bar_bienestar.data,
+                    backgroundColor: ["#639922", "#97C459", "#EF9F27", "#E24B4A"],
+                    borderWidth: 0,
+                    borderRadius: 4,
+                }],
+            },
+            options: { ...base, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } } }, x: { ticks: { font: { size: 11 } } } } },
+        });
+    }
+
+    const barEdA = document.getElementById("chartBarEdadEdu");
+    if (barEdA && CHARTS.bar_edad_edu) {
+        new Chart(barEdA, {
+            type: "bar",
+            data: { labels: CHARTS.bar_edad_edu.labels, datasets: [{ label: "Eval.", data: CHARTS.bar_edad_edu.data, backgroundColor: "#185FA5", borderWidth: 0, borderRadius: 4 }] },
+            options: { ...base, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } } }, x: { ticks: { font: { size: 11 } } } } },
+        });
+    }
+
+    const barEdB = document.getElementById("chartBarEdadEmp");
+    if (barEdB && CHARTS.bar_edad_emp) {
+        new Chart(barEdB, {
+            type: "bar",
+            data: { labels: CHARTS.bar_edad_emp.labels, datasets: [{ label: "Eval.", data: CHARTS.bar_edad_emp.data, backgroundColor: "#3B6D11", borderWidth: 0, borderRadius: 4 }] },
+            options: { ...base, scales: { y: { beginAtZero: true, ticks: { stepSize: 1, font: { size: 11 } } }, x: { ticks: { font: { size: 11 } } } } },
+        });
+    }
+})();
+</script>
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+
+{% block title %}Consentimiento informado | SIMPE{% endblock %}
+
+{% block content %}
+<header class="simpe-topbar">
+    <div class="simpe-topbar-brand">
+        <span class="simpe-topbar-logo">SIMPE</span>
+        <span class="simpe-topbar-sep">|</span>
+        <span class="simpe-topbar-sub">Consentimiento informado</span>
+    </div>
+    <div class="simpe-topbar-actions">
+        {% include "admin/_header_tools.html" %}
+        <a class="simpe-btn simpe-btn-ghost" href="{{ url_for('admin_dashboard') }}">Panel</a>
+        <a class="simpe-btn simpe-btn-ghost" href="{{ url_for('admin_logout') }}">Cerrar sesión</a>
+    </div>
+</header>
+
+<section class="card simpe-consent-intro">
+    <h2 style="margin:0 0 8px;">Invitaciones de consentimiento</h2>
+    <p class="muted" style="margin:0;">
+        Envíe el consentimiento al correo del acudiente que desee (derecha).
+        Cada envío aparecerá automáticamente en la lista de la izquierda con estado
+        <strong>en espera de firma</strong> o <strong>firmado</strong> cuando lo marque.
+    </p>
+</section>
+
+<div class="simpe-consent-page-grid">
+    <aside class="card simpe-consent-list-panel">
+        <h3 class="simpe-consent-panel-title">Invitaciones enviadas</h3>
+        <p class="muted small">Solo los correos que usted haya enviado desde aquí</p>
+
+        {% if items %}
+        <ul class="simpe-consent-lista">
+            {% for it in items %}
+            <li class="simpe-consent-lista-item {% if it.id == sel_id %}is-selected{% endif %}">
+                <a class="simpe-consent-lista-link"
+                   href="{{ url_for('admin_consentimiento', sel=it.id) }}">
+                    <span class="simpe-consent-lista-nombre">{{ it.nombre_menor }}</span>
+                    <span class="muted small simpe-consent-lista-correo">
+                        Acudiente: {{ it.correo_acudiente }}
+                    </span>
+                    <span class="simpe-consent-badge simpe-consent-badge--{{ it.estado_id }}">
+                        {{ it.estado_etiqueta }}
+                    </span>
+                    <span class="muted small simpe-consent-lista-meta">
+                        Enviado: {{ it.enviado_en }}
+                    </span>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+
+        {% if seleccionado %}
+        <div class="simpe-consent-detalle-seleccion">
+            <h4 class="section-title">{{ seleccionado.nombre_menor }}</h4>
+            <p class="muted small">Acudiente: {{ seleccionado.correo_acudiente }}</p>
+            <form method="POST" action="{{ url_for('admin_consentimiento_estado') }}" class="simpe-consent-estado-form">
+                <input type="hidden" name="invitacion_id" value="{{ seleccionado.id }}">
+                <input type="hidden" name="origen" value="consentimiento">
+                <p class="muted small" style="margin:0 0 10px;">Estado del consentimiento firmado:</p>
+                <div class="simpe-consent-toggle-group">
+                    <label>
+                        <input type="radio" name="consentimiento_recibido" value="1"
+                            {% if seleccionado.firmado %}checked{% endif %}>
+                        Firmado
+                    </label>
+                    <label>
+                        <input type="radio" name="consentimiento_recibido" value="0"
+                            {% if not seleccionado.firmado %}checked{% endif %}>
+                        En espera
+                    </label>
+                </div>
+                <button type="submit" class="btn btn-secondary btn-sm">Guardar estado</button>
+            </form>
+        </div>
+        {% endif %}
+
+        {% else %}
+        <p class="muted" style="margin-top:20px;">
+            Aún no ha enviado ninguna invitación.
+            Complete el formulario de la derecha para enviar el primer correo a un acudiente.
+        </p>
+        {% endif %}
+    </aside>
+
+    <section class="card simpe-consent-send-panel">
+        <h3 class="simpe-consent-panel-title">Nueva invitación por correo</h3>
+        <p class="muted small">
+            Escriba el nombre del menor y el correo del padre, madre o acudiente.
+            Puede enviar a quien necesite; no tiene que estar registrado antes en el sistema.
+        </p>
+
+        <form method="POST" action="{{ url_for('admin_consentimiento_enviar') }}" class="simpe-form simpe-consent-enviar-form">
+            <input type="hidden" name="origen" value="consentimiento">
+            {% if prefill_invitado_id %}
+            <input type="hidden" name="invitado_id_opcional" value="{{ prefill_invitado_id }}">
+            {% endif %}
+
+            <label>
+                Nombre del menor
+                <input type="text"
+                    name="nombre_menor"
+                    required
+                    placeholder="Nombre y apellidos del estudiante"
+                    value="{{ prefill_nombre }}">
+            </label>
+
+            <label>
+                Correo del acudiente
+                <input type="email"
+                    name="correo_acudiente"
+                    required
+                    placeholder="padre.madre@correo.com"
+                    value="{{ prefill_correo }}">
+            </label>
+
+            <button type="submit" class="btn simpe-consent-enviar-btn">
+                Enviar consentimiento por correo
+            </button>
+        </form>
+    </section>
+</div>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block title %}Bandeja | SIMPE{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="row-between admin-dash-header-row">
+        <div>
+            <h2 style="margin: 0 0 6px;">Bandeja de entrada</h2>
+
+            <p class="muted" style="margin: 0;">
+                {% if no_leidas %}
+                    {{ no_leidas }} sin revisar
+                {% else %}
+                    Todo al día
+                {% endif %}
+            </p>
+        </div>
+
+        <div class="admin-header-actions">
+
+            {% include "admin/_header_tools.html" %}
+
+            {% if no_leidas %}
+            <form method="POST"
+                  action="{{ url_for('admin_bandeja_marcar_todas') }}">
+
+                <button type="submit"
+                        class="btn btn-secondary">
+                    Marcar todas como vistas
+                </button>
+
+            </form>
+            {% endif %}
+
+            <a class="btn btn-secondary"
+               href="{{ url_for('admin_dashboard') }}">
+                Panel
+            </a>
+
+        </div>
+    </div>
+</section>
+
+<section class="card">
+
+    {% if notificaciones %}
+
+    <ul class="admin-bandeja-list">
+
+        {% for n in notificaciones %}
+
+        <li class="admin-bandeja-item {% if n.leida %}is-read{% else %}is-unread{% endif %}">
+
+            <div class="admin-bandeja-item-main">
+
+                <span class="admin-bandeja-tipo admin-bandeja-tipo-{{ n.tipo }}">
+
+                    {% if n.tipo == 'nuevo_invitado' %}
+                        Nuevo
+
+                    {% elif n.tipo == 'alerta_malestar' %}
+                        Alerta
+
+                    {% elif n.tipo == 'evaluacion_apto' %}
+                        Sin riesgo
+
+                    {% elif n.tipo == 'agendar_cita' %}
+                        Cita
+
+                    {% else %}
+                        Info
+
+                    {% endif %}
+
+                </span>
+
+                <div>
+
+                    <strong class="admin-bandeja-title">
+                        {{ n.titulo }}
+                    </strong>
+
+                    <p class="muted small admin-bandeja-detail">
+                        {{ n.detalle }}
+                    </p>
+
+                    <span class="muted small">
+                        {{ n.fecha }}
+                    </span>
+
+                </div>
+
+            </div>
+
+            <div class="admin-bandeja-item-actions">
+
+                {% if n.leida %}
+
+                    <span class="admin-bandeja-estado">
+                        Vista
+                    </span>
+
+                {% else %}
+
+                    <span class="admin-bandeja-estado admin-bandeja-estado-new">
+                        Nueva
+                    </span>
+
+                {% endif %}
+
+                <!-- BOTÓN AGENDAR CITA -->
+                <a class="btn btn-sm"
+                   href="{{ url_for('admin_cita_agendar', notif_id=n.id) }}"
+                   style="
+                        display:flex;
+                        align-items:center;
+                        justify-content:center;
+                        gap:6px;
+                        background:#eef4ff;
+                        border:1px solid #c7d8ff;
+                        color:#3157d5;
+                        padding:8px 14px;
+                        border-radius:12px;
+                        font-weight:700;
+                        text-decoration:none;
+                        min-width:145px;
+                        transition:.2s;
+                   ">
+
+                    📅 Agendar cita
+
+                </a>
+
+                <!-- BOTÓN VER -->
+                <a class="btn btn-secondary btn-sm"
+                   href="{{ url_for('admin_bandeja_abrir', notif_id=n.id) }}">
+
+                    Ver
+
+                </a>
+
+            </div>
+
+        </li>
+
+        {% endfor %}
+
+    </ul>
+
+    {% else %}
+
+        <p class="muted">
+            No hay notificaciones por ahora.
+        </p>
+
+    {% endif %}
+
+</section>
+{% endblock %}

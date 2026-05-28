@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Resultado | SIMPE{% endblock %}
+
+{% block content %}
+<section class="card">
+    <h2>Tu resultado</h2>
+
+    <div class="result-hero nivel-{{ nivel_id }}">
+        <p class="result-nivel">{{ nivel_nombre }}</p>
+        <p>{{ interpretacion }}</p>
+    </div>
+
+    <div class="alert alert-success">
+        Con este resultado no necesitas dejar más datos personales. Puedes finalizar aquí.
+    </div>
+    <a class="btn" href="{{ url_for('guest_thanks_anon') }}">Finalizar</a>
+
+    <p style="margin-top: 18px;"><a class="btn btn-secondary" href="{{ url_for('home') }}">Volver al inicio</a></p>
+</section>
+{% endblock %}

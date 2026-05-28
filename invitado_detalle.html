@@ -1,0 +1,635 @@
+{% extends "base.html" %}
+
+{% block title %}Seguimiento invitado | SIMPE{% endblock %}
+
+{% block content %}
+
+<section class="card">
+    <div class="row-between admin-dash-header-row">
+
+        <div>
+            <h2 style="margin: 0 0 6px;">
+                {% if preview %}
+                    {{ preview.first_name }} {{ preview.last_name }}
+                {% else %}
+                    Seguimiento
+                {% endif %}
+            </h2>
+
+            <p class="muted" style="margin: 0;">
+                Seguimiento del invitado.
+            </p>
+        </div>
+
+        <div class="admin-header-actions">
+
+            {% include "admin/_header_tools.html" %}
+
+            {% if registro and preview and preview.category == 'institucion_educativa' %}
+            <a class="btn btn-secondary"
+               href="{{ url_for('admin_consentimiento', nombre=preview.first_name ~ ' ' ~ preview.last_name, invitado_id=registro.invitado_id) }}">
+                Consentimiento
+            </a>
+            {% endif %}
+            {% if registro and preview %}
+            <a class="btn btn-secondary"
+               href="{{ url_for('admin_invitado_pdf', rid=registro.id) }}">
+                Descargar PDF
+            </a>
+            {% endif %}
+
+            <a class="btn btn-secondary"
+               href="{{ url_for('admin_modulo', slug=volver_modulo_slug) }}">
+                Atrás
+            </a>
+
+        </div>
+
+    </div>
+</section>
+
+{% if evaluacion and evaluacion.caso_psicologico %}
+
+<section class="card caso-paciente-card">
+
+    <div class="caso-header">
+
+        <h3>Caso reportado por el paciente</h3>
+
+        {% if evaluacion.requiere_seguimiento %}
+        <span class="caso-alerta">
+            Requiere atención psicológica
+        </span>
+        {% endif %}
+
+    </div>
+
+    <div class="caso-contenido">
+        {{ evaluacion.caso_psicologico }}
+    </div>
+
+</section>
+
+{% endif %}
+
+{% if registro %}
+
+<section class="card" id="actividad-seguimiento">
+
+    <h3>Actividad de seguimiento</h3>
+
+    <p class="muted small">
+        Correos y citas registradas.
+    </p>
+
+    {% if citas %}
+
+    <h4 class="section-title">Citas</h4>
+
+    <ul class="admin-timeline">
+
+        {% for c in citas %}
+
+        <li class="admin-timeline-item admin-timeline-cita">
+
+            <span class="admin-timeline-badge">
+                Cita
+            </span>
+
+            <p>
+                <strong>{{ c.fecha_hora }}</strong>
+                ·
+                {{ c.modalidad_etiqueta }}
+            </p>
+
+            {% if c.notas %}
+            <p class="muted small">
+                {{ c.notas }}
+            </p>
+            {% endif %}
+
+            <span class="muted small">
+                Registrada por {{ c.creado_por }}
+            </span>
+
+        </li>
+
+        {% endfor %}
+
+    </ul>
+
+    {% endif %}
+
+    {% if mensajes_enviados %}
+
+    <h4 class="section-title">
+        Correos y mensajes
+    </h4>
+
+    <ul class="admin-timeline admin-mensajes-historial">
+
+        {% for m in mensajes_enviados %}
+
+        <li class="admin-timeline-item">
+
+            <span class="admin-timeline-badge {% if m.automatico %}is-auto{% else %}is-manual{% endif %}">
+
+                {% if m.automatico %}
+                    Automático
+                {% else %}
+                    Manual
+                {% endif %}
+
+            </span>
+
+            <span class="muted small">
+
+                {{ m.fecha }}
+
+                {% if m.automatico and m.slot %}
+                    · {{ m.slot }}
+                {% endif %}
+
+                · {{ m.enviado_por }}
+
+                {% if m.envio_ok is defined and not m.envio_ok %}
+                    · no enviado
+                {% endif %}
+
+            </span>
+
+            {% if m.asunto %}
+            <p>
+                <strong>{{ m.asunto }}</strong>
+            </p>
+            {% endif %}
+
+            <p>{{ m.texto }}</p>
+
+        </li>
+
+        {% endfor %}
+
+    </ul>
+
+    {% elif not citas %}
+
+    <p class="muted">
+        Aún no hay correos ni citas registradas para este invitado.
+    </p>
+
+    {% endif %}
+
+    <div class="admin-seguimiento-acciones" style="margin-top:24px;">
+
+        {% if registro and not registro.cita_agendada and (registro.solicitud_cita_voluntaria or (evaluacion and evaluacion.requiere_seguimiento)) %}
+        <a class="btn"
+           href="{{ url_for('admin_cita_agendar', notif_id='cita-' ~ registro.id) }}">
+            📅 Agendar cita
+        </a>
+        {% endif %}
+
+        {% if preview and preview.email %}
+
+        <form method="POST"
+              action="{{ url_for('admin_seguimiento_enviar') }}"
+              class="admin-seguimiento-form"
+              style="margin-top:20px;">
+
+            <input type="hidden" name="registro_id" value="{{ registro.id }}">
+
+            <h4 class="section-title">Enviar mensaje de seguimiento</h4>
+
+            <label class="muted small">Asunto
+                <input type="text"
+                       name="asunto"
+                       value="Mensaje de bienestar — SIMPE"
+                       class="form-control"
+                       style="margin-top:6px;">
+            </label>
+
+            <label class="muted small" style="display:block;margin-top:12px;">Mensaje
+                <textarea name="mensaje_custom"
+                          rows="4"
+                          required
+                          placeholder="Escribe tu mensaje al paciente…"
+                          class="form-control"
+                          style="margin-top:6px;min-height:100px;"></textarea>
+            </label>
+
+            <button type="submit" class="btn" style="margin-top:14px;">
+                Enviar al correo
+            </button>
+
+        </form>
+
+        {% if horario_automatico %}
+        <p class="muted small" style="margin-top:14px;">
+            <strong>Correos automáticos:</strong> {{ horario_automatico }}
+        </p>
+        {% endif %}
+
+        {% if registro.seguimiento_automatico_pausado %}
+        <form method="POST"
+              action="{{ url_for('admin_seguimiento_reanudar') }}"
+              style="margin-top:12px;">
+            <input type="hidden" name="registro_id" value="{{ registro.id }}">
+            <button type="submit" class="btn btn-secondary">
+                Reanudar mensajes automáticos
+            </button>
+        </form>
+        {% else %}
+        <form method="POST"
+              action="{{ url_for('admin_seguimiento_pausar') }}"
+              style="margin-top:12px;">
+            <input type="hidden" name="registro_id" value="{{ registro.id }}">
+            <button type="submit" class="btn btn-secondary">
+                Pausar mensajes automáticos
+            </button>
+        </form>
+        {% endif %}
+
+        {% else %}
+
+        <p class="muted small" style="margin-top:12px;">
+            Este invitado no tiene correo registrado; no se pueden enviar mensajes de seguimiento.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% if preview %}
+
+<section class="card">
+
+    <h3>Datos personales y de contacto</h3>
+
+    <div class="admin-datos-grid">
+
+        <p>
+            <strong>Nombre:</strong>
+            {{ preview.first_name }} {{ preview.last_name }}
+        </p>
+
+        <p>
+            <strong>Documento:</strong>
+            {{ preview.document }}
+        </p>
+
+        <p>
+            <strong>Edad:</strong>
+            {{ preview.age }} años
+        </p>
+
+        <p>
+            <strong>Género:</strong>
+            {{ preview.gender }}
+        </p>
+
+        <p>
+            <strong>Correo:</strong>
+            {{ preview.email }}
+        </p>
+
+        <p>
+            <strong>Teléfono:</strong>
+            {{ preview.phone }}
+        </p>
+
+        <p>
+            <strong>Barrio:</strong>
+            {{ preview.neighborhood }}
+        </p>
+
+        {% if preview.birth_date %}
+        <p>
+            <strong>Fecha de nacimiento:</strong>
+            {{ preview.birth_date }}
+        </p>
+        {% endif %}
+
+        <p>
+            <strong>Ambiente:</strong>
+            {{ registro.ambiente_etiqueta if registro else '' }}
+        </p>
+
+        {% if preview.category == 'institucion_educativa' %}
+
+            <p>
+                <strong>Institución:</strong>
+                {{ preview.institution }}
+            </p>
+
+            <p>
+                <strong>Grado:</strong>
+                {{ preview.grade }}
+            </p>
+
+        {% else %}
+
+            <p>
+                <strong>Empresa:</strong>
+                {{ preview.company }}
+            </p>
+
+            <p>
+                <strong>Cargo:</strong>
+                {{ preview.position }}
+            </p>
+
+            <p>
+                <strong>Área:</strong>
+                {{ preview.area }}
+            </p>
+
+        {% endif %}
+
+        {% if registro %}
+        <p class="muted small">
+            <strong>Registrado:</strong>
+            {{ registro.fecha }}
+        </p>
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% elif registro and evaluacion %}
+
+<section class="card caso-paciente-card">
+
+    <div class="caso-header">
+        <h3>Caso reportado por el paciente</h3>
+    </div>
+
+    <div class="caso-contenido">
+        El paciente no escribió información adicional sobre su situación emocional.
+    </div>
+
+</section>
+
+{% endif %}
+
+{% if evaluacion %}
+
+<section class="card">
+
+    <h3>Resultado de la evaluación</h3>
+
+    <p>
+        <strong>Nivel global:</strong>
+        {{ evaluacion.nivel }}
+        ·
+        <strong>Total:</strong>
+        {{ evaluacion.total }} / 100
+    </p>
+
+    <p>
+        <strong>Seguimiento sugerido:</strong>
+
+        {% if evaluacion.requiere_seguimiento %}
+            Sí
+        {% else %}
+            No
+        {% endif %}
+
+    </p>
+
+    {% if informe %}
+    <p class="muted small">
+        {{ informe.interpretacion_global }}
+    </p>
+    {% endif %}
+
+    <section class="card" style="margin-top:20px;">
+
+        <h3>Estado emocional del paciente</h3>
+
+        <div class="admin-emocional-grid">
+
+            {% if evaluacion.total >= 80 %}
+
+            <div class="emocion-box emocion-alta">
+
+                <h4>Estado emocional crítico</h4>
+
+                <p>
+                    El paciente presenta un nivel emocional muy alto de afectación psicológica.
+                </p>
+
+            </div>
+
+            {% elif evaluacion.total >= 60 %}
+
+            <div class="emocion-box emocion-media">
+
+                <h4>Estado emocional moderado</h4>
+
+                <p>
+                    El paciente presenta señales de estrés emocional moderado.
+                </p>
+
+            </div>
+
+            {% elif evaluacion.total >= 40 %}
+
+            <div class="emocion-box emocion-baja">
+
+                <h4>Estado emocional estable con alertas</h4>
+
+                <p>
+                    Existen algunos indicadores de cansancio emocional o estrés leve.
+                </p>
+
+            </div>
+
+            {% else %}
+
+            <div class="emocion-box emocion-normal">
+
+                <h4>Estado emocional saludable</h4>
+
+                <p>
+                    El paciente refleja estabilidad emocional.
+                </p>
+
+            </div>
+
+            {% endif %}
+
+        </div>
+
+        {% set items = evaluacion.analisis.get('items', []) if evaluacion.analisis else [] %}
+
+        {% if items %}
+
+        <div class="emociones-paciente-lista">
+
+            {% for it in items %}
+
+            <div class="emocion-item">
+
+                <div class="emocion-pregunta">
+
+                    <strong>Pregunta {{ it.id }}:</strong>
+
+                    {{ it.texto }}
+
+                </div>
+
+                <div class="emocion-respuesta
+
+                    {% if it.respuesta_raw|int >= 4 %}
+                        respuesta-alerta
+                    {% elif it.respuesta_raw|int == 3 %}
+                        respuesta-media
+                    {% else %}
+                        respuesta-normal
+                    {% endif %}
+                ">
+
+                    Respuesta del paciente:
+                    <strong>{{ it.respuesta_raw }}/5</strong>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% endif %}
+
+    </section>
+
+</section>
+
+{% endif %}
+
+{% endblock %}
+
+{% block extra_body %}
+
+<style>
+
+.caso-paciente-card{
+    margin-bottom:24px;
+    border-radius:22px;
+}
+
+.caso-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:15px;
+    margin-bottom:18px;
+}
+
+.caso-header h3{
+    margin:0;
+    color:#0f172a;
+}
+
+.caso-alerta{
+    background:#fee2e2;
+    color:#b91c1c;
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:700;
+}
+
+.caso-contenido{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:18px;
+    padding:22px;
+    line-height:1.8;
+    color:#334155;
+    white-space:pre-line;
+    font-size:15px;
+}
+
+.admin-emocional-grid{
+    display:grid;
+    gap:18px;
+}
+
+.emocion-box{
+    border-radius:18px;
+    padding:22px;
+    color:#fff;
+    box-shadow:0 10px 30px rgba(0,0,0,.08);
+}
+
+.emocion-alta{
+    background:linear-gradient(135deg,#dc2626,#ef4444);
+}
+
+.emocion-media{
+    background:linear-gradient(135deg,#d97706,#f59e0b);
+}
+
+.emocion-baja{
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+}
+
+.emocion-normal{
+    background:linear-gradient(135deg,#059669,#10b981);
+}
+
+.emociones-paciente-lista{
+    display:grid;
+    gap:16px;
+    margin-top:24px;
+}
+
+.emocion-item{
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:16px;
+    padding:18px;
+}
+
+.emocion-pregunta{
+    font-size:15px;
+    margin-bottom:10px;
+    color:#0f172a;
+    line-height:1.6;
+}
+
+.emocion-respuesta{
+    display:inline-block;
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:14px;
+    font-weight:700;
+}
+
+.respuesta-alerta{
+    background:#fee2e2;
+    color:#b91c1c;
+}
+
+.respuesta-media{
+    background:#fef3c7;
+    color:#92400e;
+}
+
+.respuesta-normal{
+    background:#dcfce7;
+    color:#166534;
+}
+
+</style>
+
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+
+{% endblock %}

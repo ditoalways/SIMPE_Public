@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Acceso administrador | Sistema de Monitoreo Psicosocial y de Bienestar Emocional{% endblock %}
+
+{% block body_class %}simpe-admin-login-page{% endblock %}
+{% block main_class %}simpe-admin-login-main{% endblock %}
+
+{% block content %}
+<div class="simpe-admin-login-split">
+
+    <aside class="simpe-admin-login-visual" aria-hidden="false">
+        <div class="simpe-admin-login-visual-inner">
+            <div class="simpe-admin-login-logo-mark">SIMPE</div>
+            <p class="simpe-admin-login-slogan">
+                Sistema de Monitoreo Psicosocial y de Bienestar Emocional
+            </p>
+            <p class="simpe-admin-login-visual-text">
+                Plataforma institucional para el monitoreo preventivo del bienestar emocional
+                en entornos educativos y laborales.
+            </p>
+        </div>
+    </aside>
+
+    <section class="simpe-admin-login-panel">
+        <div class="simpe-admin-login-card">
+            <h1 class="simpe-admin-login-card-title">Iniciar sesión</h1>
+            <p class="simpe-admin-login-card-sub">
+                Ingresa tus credenciales de administrador o psicólogo
+            </p>
+
+            <form method="POST" class="simpe-admin-login-form" autocomplete="on">
+                <div class="simpe-admin-field">
+                    <label class="simpe-admin-field-label" for="identifier">Correo electrónico</label>
+                    <div class="simpe-admin-input-wrap">
+                        <span class="simpe-admin-input-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+                                <polyline points="22,6 12,13 2,6"/>
+                            </svg>
+                        </span>
+                        <input
+                            class="simpe-admin-input"
+                            type="email"
+                            id="identifier"
+                            name="identifier"
+                            placeholder="admin@institucion.edu"
+                            required
+                            autocomplete="username"
+                        >
+                    </div>
+                </div>
+
+                <div class="simpe-admin-field">
+                    <label class="simpe-admin-field-label" for="password">Contraseña</label>
+                    <div class="simpe-admin-input-wrap">
+                        <span class="simpe-admin-input-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </span>
+                        <input
+                            class="simpe-admin-input"
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="••••••••"
+                            required
+                            autocomplete="current-password"
+                        >
+                    </div>
+                </div>
+
+                <button type="submit" class="simpe-admin-login-btn">
+                    Ingresar
+                </button>
+            </form>
+
+            <p class="simpe-admin-login-back">
+                <a href="{{ url_for('home') }}">← Volver al inicio</a>
+            </p>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

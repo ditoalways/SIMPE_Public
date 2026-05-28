@@ -1,0 +1,425 @@
+{% extends "base.html" %}
+
+{% block title %}Agendar cita | SIMPE{% endblock %}
+
+{% block content %}
+
+<style>
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root{
+    --primary:#4f46e5;
+    --primary-light:#eef2ff;
+    --success:#10b981;
+    --text:#172554;
+    --muted:#64748b;
+    --border:#dbe4f0;
+    --bg:#f5f8ff;
+    --white:#ffffff;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+}
+
+.agendar-page{
+    min-height:100vh;
+    padding:40px 20px;
+    background:
+        radial-gradient(circle at top right,#dbeafe 0%,transparent 25%),
+        radial-gradient(circle at bottom left,#ede9fe 0%,transparent 25%),
+        #f8fbff;
+}
+
+.agendar-wrap{
+    max-width:950px;
+    margin:auto;
+}
+
+.agendar-card{
+    background:rgba(255,255,255,.96);
+    backdrop-filter:blur(10px);
+    border-radius:30px;
+    padding:40px;
+    box-shadow:
+        0 10px 40px rgba(37,99,235,.08),
+        0 2px 10px rgba(0,0,0,.03);
+    border:1px solid rgba(255,255,255,.7);
+    overflow:hidden;
+    position:relative;
+}
+
+.agendar-card::before{
+    content:'';
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:7px;
+    background:linear-gradient(90deg,#6366f1,#3b82f6,#06b6d4);
+}
+
+.header-top{
+    display:flex;
+    align-items:center;
+    gap:18px;
+    margin-bottom:35px;
+}
+
+.header-icon{
+    width:78px;
+    height:78px;
+    border-radius:22px;
+    background:linear-gradient(135deg,#6366f1,#3b82f6);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:36px;
+    color:white;
+    box-shadow:0 12px 25px rgba(79,70,229,.25);
+}
+
+.agendar-title{
+    font-size:36px;
+    font-weight:800;
+    margin:0;
+    color:var(--text);
+    line-height:1.1;
+}
+
+.agendar-sub{
+    color:var(--muted);
+    margin-top:8px;
+    font-size:15px;
+}
+
+.top-info{
+    background:linear-gradient(135deg,#eff6ff,#eef2ff);
+    border:1px solid #dbeafe;
+    border-radius:22px;
+    padding:24px;
+    margin-bottom:24px;
+    position:relative;
+    overflow:hidden;
+}
+
+.top-info::after{
+    content:'🧠';
+    position:absolute;
+    right:20px;
+    top:15px;
+    font-size:60px;
+    opacity:.08;
+}
+
+.caso-box{
+    background:#fff;
+    border:1px solid #e2e8f0;
+    border-radius:18px;
+    padding:20px;
+    margin-bottom:28px;
+    line-height:1.7;
+    color:#334155;
+    white-space:pre-line;
+}
+
+.info-label{
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.08em;
+    color:#4f46e5;
+    margin-bottom:10px;
+    text-transform:uppercase;
+}
+
+.top-info strong{
+    display:block;
+    font-size:22px;
+    color:#172554;
+    margin-bottom:8px;
+    font-weight:800;
+}
+
+.top-info span{
+    color:#475569;
+    line-height:1.6;
+    font-size:15px;
+}
+
+.form-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+}
+
+.form-group{
+    display:flex;
+    flex-direction:column;
+}
+
+.form-group-full{
+    grid-column:1 / -1;
+}
+
+.form-label{
+    margin-bottom:10px;
+    font-size:14px;
+    font-weight:700;
+    color:#1e293b;
+}
+
+.form-control{
+    height:58px;
+    border:1.5px solid var(--border);
+    border-radius:18px;
+    padding:0 18px;
+    font-size:15px;
+    background:var(--bg);
+    transition:.25s ease;
+    outline:none;
+    width:100%;
+    box-sizing:border-box;
+}
+
+.form-control:focus{
+    border-color:#6366f1;
+    background:white;
+    box-shadow:0 0 0 5px rgba(99,102,241,.10);
+}
+
+textarea.form-control{
+    height:150px;
+    resize:none;
+    padding-top:18px;
+    line-height:1.6;
+}
+
+.form-actions{
+    margin-top:35px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:14px;
+}
+
+.btn-save{
+    border:none;
+    background:linear-gradient(135deg,#6366f1,#3b82f6);
+    color:white;
+    height:58px;
+    padding:0 34px;
+    border-radius:18px;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+    transition:.25s ease;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    box-shadow:0 12px 24px rgba(59,130,246,.22);
+}
+
+.btn-save:hover{
+    transform:translateY(-3px);
+    box-shadow:0 16px 28px rgba(59,130,246,.28);
+}
+
+.btn-back{
+    color:#475569;
+    text-decoration:none;
+    font-weight:600;
+}
+
+.extra-note{
+    margin-top:18px;
+    color:#64748b;
+    font-size:13px;
+}
+
+@media(max-width:768px){
+
+    .agendar-card{
+        padding:28px;
+    }
+
+    .header-top{
+        flex-direction:column;
+        align-items:flex-start;
+    }
+
+    .form-grid{
+        grid-template-columns:1fr;
+    }
+
+    .agendar-title{
+        font-size:28px;
+    }
+
+}
+
+</style>
+
+<div class="agendar-page">
+
+    <div class="agendar-wrap">
+
+        <div class="agendar-card">
+
+            <div class="header-top">
+
+                <div class="header-icon">
+                    📅
+                </div>
+
+                <div>
+
+                    <h1 class="agendar-title">
+                        Agendar cita psicológica
+                    </h1>
+
+                    <p class="agendar-sub">
+                        Al guardar, se registra la cita y se envía un correo de confirmación al paciente.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="top-info">
+
+                <div class="info-label">
+                    Paciente
+                </div>
+
+                <strong>
+                    {% if preview %}
+                        {{ preview.first_name }} {{ preview.last_name }}
+                    {% elif notificacion %}
+                        {{ notificacion.titulo }}
+                    {% else %}
+                        Invitado
+                    {% endif %}
+                </strong>
+
+                <span>
+                    {% if preview and preview.email %}
+                        {{ preview.email }}
+                        {% if registro and registro.ambiente_etiqueta %}
+                            · {{ registro.ambiente_etiqueta }}
+                        {% endif %}
+                    {% elif notificacion %}
+                        {{ notificacion.detalle }}
+                    {% endif %}
+                </span>
+
+            </div>
+
+            {% set caso = (evaluacion.caso_psicologico if evaluacion else '') %}
+            {% if caso %}
+            <div class="caso-box">
+                <div class="info-label" style="margin-bottom:12px;">
+                    Caso reportado por el paciente
+                </div>
+                {{ caso }}
+            </div>
+            {% endif %}
+
+            <form method="POST"
+                  action="{{ url_for('admin_cita_agendar', notif_id=notif_id) }}">
+
+                <input type="hidden" name="notif_id" value="{{ notif_id }}">
+                <input type="hidden" name="registro_id" value="{{ registro.id }}">
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label class="form-label">
+                            Fecha de la cita
+                        </label>
+
+                        <input
+                            type="date"
+                            name="cita_fecha"
+                            class="form-control"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label class="form-label">
+                            Hora de la cita
+                        </label>
+
+                        <input
+                            type="time"
+                            name="cita_hora"
+                            class="form-control"
+                            required
+                        >
+
+                    </div>
+
+                    <div class="form-group">
+
+                        <label class="form-label">
+                            Modalidad
+                        </label>
+
+                        <select
+                            name="cita_modalidad"
+                            class="form-control"
+                            required
+                        >
+                            <option value="presencial">Presencial</option>
+                            <option value="virtual">Virtual</option>
+                        </select>
+
+                    </div>
+
+                    <div class="form-group form-group-full">
+
+                        <label class="form-label">
+                            Notas u observaciones (opcional)
+                        </label>
+
+                        <textarea
+                            name="cita_notas"
+                            class="form-control"
+                            placeholder="Lugar de encuentro, enlace de videollamada, indicaciones…"
+                        ></textarea>
+
+                    </div>
+
+                </div>
+
+                <div class="form-actions">
+
+                    <a class="btn-back"
+                       href="{{ url_for('admin_bandeja') }}">
+                        ← Volver a bandeja
+                    </a>
+
+                    <button type="submit" class="btn-save">
+                        💾 Guardar y enviar correo
+                    </button>
+
+                </div>
+
+                <div class="extra-note">
+                    La confirmación quedará registrada en el historial de seguimiento del invitado.
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

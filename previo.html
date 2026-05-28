@@ -1,0 +1,325 @@
+{% extends "base.html" %}
+
+{% block title %}Inicio de evaluación | SIMPE{% endblock %}
+
+{% block content %}
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root{
+    --primary:#2563eb;
+    --primary-dark:#1d4ed8;
+    --bg:#f4f7ff;
+    --card:#ffffff;
+    --text:#0f172a;
+    --muted:#64748b;
+    --border:#dbe4f0;
+    --shadow:0 10px 30px rgba(37,99,235,.10);
+    --radius:22px;
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:'Inter',sans-serif;
+    background:linear-gradient(135deg,#eef4ff 0%,#f8fbff 100%);
+}
+
+.simpe-start-wrapper{
+    min-height:85vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:40px 20px;
+}
+
+.simpe-card{
+    width:100%;
+    max-width:620px;
+    background:var(--card);
+    border-radius:var(--radius);
+    padding:42px;
+    box-shadow:var(--shadow);
+    border:1px solid rgba(219,228,240,.8);
+    position:relative;
+    overflow:hidden;
+}
+
+.simpe-card::before{
+    content:"";
+    position:absolute;
+    top:0;
+    left:0;
+    width:100%;
+    height:6px;
+    background:linear-gradient(90deg,#2563eb,#60a5fa);
+}
+
+.logo-badge{
+    width:70px;
+    height:70px;
+    border-radius:20px;
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin-bottom:22px;
+    box-shadow:0 10px 20px rgba(37,99,235,.18);
+}
+
+.logo-badge i{
+    color:#fff;
+    font-size:30px;
+}
+
+.simpe-title{
+    font-size:2rem;
+    font-weight:800;
+    color:var(--text);
+    margin-bottom:12px;
+}
+
+.simpe-desc{
+    color:var(--muted);
+    line-height:1.7;
+    margin-bottom:32px;
+    font-size:.97rem;
+}
+
+.form-grid{
+    display:grid;
+    gap:22px;
+}
+
+.input-group label{
+    display:block;
+    font-size:.95rem;
+    font-weight:600;
+    color:var(--text);
+    margin-bottom:10px;
+}
+
+.input-group select,
+.input-group input{
+    width:100%;
+    height:56px;
+    border:1.8px solid var(--border);
+    border-radius:16px;
+    padding:0 18px;
+    font-size:1rem;
+    background:#fff;
+    transition:.25s ease;
+    outline:none;
+}
+
+.input-group select:focus,
+.input-group input:focus{
+    border-color:#3b82f6;
+    box-shadow:0 0 0 4px rgba(59,130,246,.12);
+}
+
+.info-box{
+    background:#f8fbff;
+    border:1px solid #dbeafe;
+    padding:18px;
+    border-radius:16px;
+    color:#475569;
+    font-size:.93rem;
+    line-height:1.6;
+}
+
+.consent-block{
+    background:#f8fafc;
+    border:1px solid #e2e8f0;
+    border-radius:16px;
+    padding:18px;
+}
+
+.checkbox-row{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+}
+
+.checkbox-row input{
+    margin-top:4px;
+    transform:scale(1.1);
+}
+
+.checkbox-row span{
+    color:#475569;
+    font-size:.93rem;
+    line-height:1.6;
+}
+
+.checkbox-row a{
+    color:var(--primary);
+    text-decoration:none;
+    font-weight:600;
+}
+
+.checkbox-row a:hover{
+    text-decoration:underline;
+}
+
+.btn-submit{
+    width:100%;
+    height:58px;
+    border:none;
+    border-radius:18px;
+    background:linear-gradient(135deg,#2563eb,#3b82f6);
+    color:#fff;
+    font-size:1rem;
+    font-weight:700;
+    cursor:pointer;
+    transition:.25s ease;
+    box-shadow:0 10px 18px rgba(37,99,235,.18);
+}
+
+.btn-submit:hover{
+    transform:translateY(-2px);
+    background:linear-gradient(135deg,#1d4ed8,#2563eb);
+}
+
+.small-note{
+    text-align:center;
+    margin-top:18px;
+    color:#94a3b8;
+    font-size:.84rem;
+}
+
+@media(max-width:640px){
+
+    .simpe-card{
+        padding:28px 22px;
+        border-radius:20px;
+    }
+
+    .simpe-title{
+        font-size:1.55rem;
+    }
+
+}
+</style>
+
+<section class="simpe-start-wrapper">
+
+    <div class="simpe-card">
+
+        <div class="logo-badge">
+            <i class="fas fa-clipboard-check"></i>
+        </div>
+
+        <h2 class="simpe-title">Inicio de evaluación</h2>
+
+        <p class="simpe-desc">
+            Antes de comenzar el cuestionario, selecciona el ambiente correspondiente e ingresa tu edad. 
+            La evaluación se adapta según el rango permitido para cada categoría.
+        </p>
+
+        <div class="info-box">
+            <strong>Importante:</strong><br>
+            Institución educativa: edades entre 14 y 17 años.<br>
+            Empresa u organización laboral: edades entre 18 y 60 años.
+        </div>
+
+        <form method="POST" class="form-grid" id="guest-pre-form">
+
+            <div class="input-group">
+                <label>Ambiente</label>
+                <select name="category" id="guest-category" required>
+                    <option value="">Selecciona una opción</option>
+                    <option value="institucion_educativa">Institución educativa</option>
+                    <option value="empresa">Empresa u organización laboral</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label>Edad</label>
+                <input 
+                    type="number"
+                    name="age"
+                    id="guest-age"
+                    min="14"
+                    max="60"
+                    required
+                    placeholder="Selecciona primero el ambiente"
+                >
+            </div>
+
+            <div class="consent-block">
+                <label class="checkbox-row">
+                    <input type="checkbox" name="acepto_terminos_previo" value="1" required>
+
+                    <span>
+                        He leído y acepto la 
+                        <a href="{{ url_for('guest_informacion_legal') }}">
+                            información legal
+                        </a>
+                        relacionada con términos, condiciones y tratamiento de datos personales.
+                    </span>
+                </label>
+            </div>
+
+            <button class="btn-submit" type="submit">
+                Continuar evaluación
+            </button>
+
+        </form>
+
+        <p class="small-note">
+            Plataforma SIMPE • Sistema Inteligente de Medición Psicoemocional
+        </p>
+
+    </div>
+
+</section>
+
+<script>
+(function () {
+
+    var cat = document.getElementById("guest-category");
+    var age = document.getElementById("guest-age");
+
+    if (!cat || !age) return;
+
+    function syncAgeLimits() {
+
+        var v = cat.value;
+
+        if (v === "institucion_educativa") {
+
+            age.min = 14;
+            age.max = 17;
+            age.placeholder = "Ej. 16";
+
+        } else if (v === "empresa") {
+
+            age.min = 18;
+            age.max = 60;
+            age.placeholder = "Ej. 32";
+
+        } else {
+
+            age.min = 14;
+            age.max = 60;
+            age.placeholder = "Selecciona primero el ambiente";
+
+        }
+
+        age.value = "";
+    }
+
+    cat.addEventListener("change", syncAgeLimits);
+
+    syncAgeLimits();
+
+})();
+</script>
+
+{% endblock %}

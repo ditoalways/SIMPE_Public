@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+
+{% block title %}{{ titulo_modulo }} | SIMPE{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="row-between" style="flex-wrap: wrap; gap: 10px;">
+        <h2 style="margin: 0;">{{ titulo_modulo }}</h2>
+        <div class="admin-header-actions">
+            {% include "admin/_header_tools.html" %}
+            <a class="btn btn-secondary" href="{{ url_for('admin_dashboard') }}">Atrás</a>
+        </div>
+    </div>
+    <p class="muted">{{ descripcion_modulo }}</p>
+</section>
+
+<section class="card">
+    <h3>Resumen del módulo</h3>
+    <div class="admin-stats">
+        <div class="stat-card">
+            <span class="stat-value">{{ total_evaluaciones }}</span>
+            <span class="stat-label">Evaluaciones en este módulo</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ total_registros }}</span>
+            <span class="stat-label">Registros de seguimiento</span>
+        </div>
+        <div class="stat-card">
+            <span class="stat-value">{{ seguimiento_sugerido }}</span>
+            <span class="stat-label">Evaluaciones con invitación a seguimiento</span>
+        </div>
+    </div>
+</section>
+
+{% if conteo_nivel %}
+<section class="card">
+    <h3>Distribución por nivel global</h3>
+    <ul class="admin-list-inline">
+        {% for nid, n in conteo_nivel.items() %}
+        <li><strong>{% if nid == 'optimo' %}Óptimo{% elif nid == 'moderado' %}Moderado{% elif nid == 'transicion' %}Transición{% elif nid == 'riesgo' %}Riesgo{% elif nid == 'critico' %}Crítico{% else %}{{ nid }}{% endif %}</strong>: {{ n }}</li>
+        {% endfor %}
+    </ul>
+</section>
+{% endif %}
+
+<section class="card">
+    <h3>Registros de seguimiento</h3>
+    {% if registros %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Nombre</th>
+                    <th>Documento</th>
+                    <th>Teléfono</th>
+                    <th>Ambiente</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in registros %}
+                {% set p = r.preview %}
+                <tr>
+                    <td>{{ r.fecha }}</td>
+                    <td>{{ p.first_name }} {{ p.last_name }}</td>
+                    <td>{{ p.document }}</td>
+                    <td>{{ p.phone }}</td>
+                    <td>{{ r.ambiente_etiqueta }}</td>
+                    <td><a href="{{ url_for('admin_invitado_detalle', rid=r.id, origen=modulo_slug) }}">Ver</a></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <p class="muted">No hay registros de seguimiento en este módulo.</p>
+    {% endif %}
+</section>
+
+<section class="card">
+    <h3>Evaluaciones</h3>
+    {% if evaluaciones %}
+    <div class="admin-evaluaciones-lista">
+        {% for e in evaluaciones %}
+        <article class="admin-evaluacion-item" id="eval-{{ e.id }}">
+            <div class="admin-evaluacion-resumen">
+                <div class="admin-evaluacion-meta">
+                    <span><strong>Fecha:</strong> {{ e.fecha }}</span>
+                    <span><strong>Edad:</strong> {{ e.edad }}</span>
+                    <span><strong>Ambiente:</strong> {{ e.ambiente_etiqueta }}</span>
+                    <span><strong>Nivel:</strong> {{ e.nivel }}</span>
+                    <span><strong>Total:</strong> {{ e.total }} / 100</span>
+                    <span><strong>Seguimiento:</strong> {% if e.requiere_seguimiento %}Sí{% else %}No{% endif %}</span>
+                </div>
+            </div>
+            {% set items = e.analisis.get('items', []) if e.analisis else [] %}
+            <details class="admin-evaluacion-respuestas">
+                <summary>Ver formulario llenado ({{ items|length }} respuestas)</summary>
+                {% if items %}
+                <div class="table-wrap" style="margin-top: 12px;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>N°</th>
+                                <th>Ítem</th>
+                                <th>Respuesta</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for it in items %}
+                            <tr>
+                                <td>{{ it.id }}</td>
+                                <td>{{ it.texto }}</td>
+                                <td>{{ it.respuesta_raw }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <p class="muted small" style="margin-top: 8px;">Sin detalle de respuestas almacenado.</p>
+                {% endif %}
+            </details>
+        </article>
+        {% endfor %}
+    </div>
+    {% else %}
+    <p class="muted">No hay evaluaciones en este módulo.</p>
+    {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_body %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

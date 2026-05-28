@@ -1,0 +1,159 @@
+{% extends "base.html" %}
+
+{% block title %}Correos | SIMPE{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="row-between admin-dash-header-row">
+        <div>
+            <h2 style="margin: 0 0 6px;">Correos de seguimiento</h2>
+            <p class="muted" style="margin: 0;">Historial de envíos, mensajes del psicólogo y publicación de manuales.</p>
+        </div>
+        <div class="admin-header-actions">
+            {% include "admin/_header_tools.html" %}
+            <a class="btn btn-secondary" href="{{ url_for('admin_dashboard') }}">Panel</a>
+        </div>
+    </div>
+</section>
+
+<section class="card">
+    <h3 style="margin-top: 0;">Enviar mensaje del psicólogo</h3>
+    <p class="muted small">
+        El mensaje se guarda en la base de datos y se envía por correo a los destinatarios seleccionados.
+        Los automáticos se envían solos según el ambiente hasta que pauses el seguimiento en la ficha del invitado.
+    </p>
+    <dl class="admin-horarios-auto muted small">
+        <dt>Empresa</dt>
+        <dd>{{ horarios_automaticos.empresa }}</dd>
+        <dt>Institución educativa</dt>
+        <dd>{{ horarios_automaticos.institucion_educativa }}</dd>
+    </dl>
+    <form method="POST" action="{{ url_for('admin_seguimiento_enviar') }}" class="admin-seguimiento-form">
+        <input type="hidden" name="origen" value="correos">
+        <label>Destinatarios
+            <select name="registro_id" id="correos-registro-single">
+                <option value="">— Selección individual —</option>
+                {% for r in registros_seguimiento %}
+                {% set p = r.preview %}
+                <option value="{{ r.id }}">{{ p.first_name }} {{ p.last_name }} — {{ p.email or 'sin correo' }}</option>
+                {% endfor %}
+            </select>
+        </label>
+        <fieldset style="border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin:12px 0;">
+            <legend class="muted small" style="padding:0 6px;">O enviar a varios / todos</legend>
+            <div style="display:grid;gap:8px;max-height:180px;overflow:auto;">
+                {% for r in registros_seguimiento %}
+                {% set p = r.preview %}
+                <label style="font-weight:400;display:flex;gap:8px;align-items:center;">
+                    <input type="checkbox" name="registro_ids" value="{{ r.id }}">
+                    {{ p.first_name }} {{ p.last_name }} — {{ p.email or 'sin correo' }}
+                </label>
+                {% endfor %}
+            </div>
+            <label style="margin-top:12px;font-weight:600;display:flex;gap:8px;align-items:center;">
+                <input type="checkbox" name="enviar_todos" value="1">
+                Enviar a todos los invitados con seguimiento activo
+            </label>
+        </fieldset>
+        <label>Asunto
+            <input type="text" name="asunto" value="Mensaje de bienestar — SIMPE">
+        </label>
+        <label>Mensaje
+            <textarea name="mensaje_custom" rows="4" required placeholder="Escribe tu mensaje…"></textarea>
+        </label>
+        <button type="submit" class="btn">Enviar al correo</button>
+    </form>
+</section>
+
+<section class="card">
+    <h3 style="margin-top: 0;">Publicar manual (correo HTML)</h3>
+    <p class="muted small">
+        Al publicar, el contenido se envía automáticamente por correo con la identidad visual de SIMPE
+        a los destinatarios que elijas.
+    </p>
+    <form method="POST" action="{{ url_for('admin_correos_publicar_manual') }}" class="admin-seguimiento-form">
+        <label>Título del manual (asunto del correo)
+            <input type="text" name="titulo_manual" value="Manual de bienestar — SIMPE" required>
+        </label>
+        <label>Contenido del manual
+            <textarea name="contenido_manual" rows="8" required
+                placeholder="Escribe el contenido del manual. Cada párrafo en una línea nueva se mostrará formateado en el correo."></textarea>
+        </label>
+        <fieldset style="border:1px solid #e2e8f0;border-radius:8px;padding:12px;margin:12px 0;">
+            <legend class="muted small" style="padding:0 6px;">Destinatarios del manual</legend>
+            <div style="display:grid;gap:8px;max-height:160px;overflow:auto;">
+                {% for r in registros_seguimiento %}
+                {% set p = r.preview %}
+                <label style="font-weight:400;display:flex;gap:8px;align-items:center;">
+                    <input type="checkbox" name="registro_ids_manual" value="{{ r.id }}">
+                    {{ p.first_name }} {{ p.last_name }} — {{ p.email or 'sin correo' }}
+                </label>
+                {% endfor %}
+            </div>
+            <label style="margin-top:12px;font-weight:600;display:flex;gap:8px;align-items:center;">
+                <input type="checkbox" name="manual_todos" value="1">
+                Publicar y enviar a todos con seguimiento activo
+            </label>
+        </fieldset>
+        <button type="submit" class="btn">Publicar manual y enviar correos</button>
+    </form>
+</section>
+
+<section class="card">
+    <h3 style="margin-top: 0;">Correos enviados</h3>
+    {% if correos %}
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Fecha</th>
+                    <th>Invitado</th>
+                    <th>Correo</th>
+                    <th>Asunto</th>
+                    <th>Tipo</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in correos %}
+                <tr>
+                    <td>{{ c.fecha }}</td>
+                    <td>{{ c.invitado_nombre }}</td>
+                    <td>{{ c.invitado_email }}</td>
+                    <td>{{ c.asunto or '—' }}</td>
+                    <td>
+                        {% if c.automatico %}
+                        Automático{% if c.slot %} ({{ c.slot }}){% endif %}
+                        {% elif c.enviado_por and c.enviado_por.startswith('manual:') %}
+                        Manual publicado
+                        {% else %}
+                        Psicólogo
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if c.registro_id %}
+                        <a href="{{ url_for('admin_invitado_detalle', rid=c.registro_id) }}">Ficha</a>
+                        {% endif %}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <details class="admin-correos-detalle">
+        <summary class="muted small">Ver texto de los últimos mensajes</summary>
+        <ul class="admin-mensajes-historial">
+            {% for c in correos[:15] %}
+            <li>
+                <span class="muted small">{{ c.fecha }} · {{ c.invitado_nombre }}</span>
+                {% if c.asunto %}<p><strong>{{ c.asunto }}</strong></p>{% endif %}
+                <p>{{ c.texto }}</p>
+            </li>
+            {% endfor %}
+        </ul>
+    </details>
+    {% else %}
+    <p class="muted">Aún no se ha enviado ningún correo de seguimiento.</p>
+    {% endif %}
+</section>
+{% endblock %}

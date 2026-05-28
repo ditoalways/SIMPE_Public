@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}Gracias | Sistema de Monitoreo Psicosocial y de Bienestar Emocional{% endblock %}
+
+{% block content %}
+<section class="card wellness-hero">
+    <h2>Gracias por participar</h2>
+    <p class="muted">
+        Tu registro fue completado correctamente.
+    </p>
+    {% if preview %}
+        <p><strong>Invitado:</strong> {{ preview.first_name }} {{ preview.last_name }}</p>
+        <p><strong>Ambiente:</strong> {{ ambiente_etiqueta }}</p>
+    {% endif %}
+</section>
+
+<section class="card wellness-feedback">
+    <h3>¿Tienes recomendaciones para mejorar el software?</h3>
+    <p class="muted">Tu opinión nos ayuda a mejorar el sistema.</p>
+    <form method="POST" action="{{ url_for('guest_recomendaciones') }}" class="simpe-form">
+        <input type="hidden" name="evaluacion_id" value="{{ evaluacion_id or '' }}">
+        <label>
+            <span class="sr-only">Recomendaciones</span>
+            <textarea name="recomendacion" rows="5" maxlength="4000"
+                placeholder="Ejemplo: mejorar la navegación, agregar opciones, cambiar textos, etc."></textarea>
+        </label>
+        <button class="btn btn-secondary" type="submit">Enviar recomendación</button>
+    </form>
+</section>
+
+<section class="card wellness-footer">
+    <a class="btn" href="{{ url_for('home') }}">Volver al inicio</a>
+</section>
+{% endblock %}
+
+{% block extra_body %}
+<style>
+.wellness-feedback textarea{
+    width:100%;
+    padding:12px 14px;
+    border:1px solid #cbd5e1;
+    border-radius:12px;
+    resize:vertical;
+    font-family:inherit;
+}
+</style>
+{% endblock %}

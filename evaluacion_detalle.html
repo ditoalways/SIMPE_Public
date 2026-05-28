@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+
+{% block title %}Análisis evaluación | SIMPE{% endblock %}
+
+{% block content %}
+<section class="card">
+    <div class="row-between" style="flex-wrap: wrap; gap: 10px;">
+        <h2 style="margin:0;">Análisis técnico</h2>
+        <div class="admin-header-actions">
+            {% include "admin/_header_tools.html" %}
+            <a class="btn btn-secondary" href="{{ url_for('admin_modulo', slug=volver_modulo_slug) }}">Atrás</a>
+        </div>
+    </div>
+    <p class="muted">Identificador: <code>{{ row.id }}</code> · {{ row.fecha }}</p>
+    <p><strong>Edad (autorreporte en cuestionario):</strong> {{ row.edad }} · <strong>Ambiente:</strong> {{ row.ambiente_etiqueta }}</p>
+    <p><strong>Total direccional:</strong> {{ row.total }} / 100 · <strong>Nivel global:</strong> {{ row.nivel }}</p>
+    <p><strong>Seguimiento sugerido:</strong> {% if row.requiere_seguimiento %}Sí{% else %}No{% endif %}</p>
+    <p><strong>Consentimiento tratamiento respuestas (cuestionario):</strong> {% if row.get('acepto_tratamiento_respuestas') %}Sí{% else %}No registrado{% endif %}</p>
+</section>
+
+<section class="card">
+    <h3>Mecanismo de análisis</h3>
+    <p>{{ informe.nota_mecanismo }}</p>
+    <p class="muted">Rango de referencia global: {{ informe.rango_referencia_global }} — {{ informe.interpretacion_global }}</p>
+</section>
+
+<section class="card">
+    <h3>Bloques (promedio direccional por ítem en el bloque)</h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Bloque</th>
+                    <th>Promedio</th>
+                    <th>Suma bloque</th>
+                    <th>Lectura</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for b in informe.bloques %}
+                <tr>
+                    <td>
+                        <strong>{{ b.nombre }}</strong>
+                        <div class="muted small">{{ b.descripcion }}</div>
+                    </td>
+                    <td>{{ b.promedio_direccional }}</td>
+                    <td>{{ b.suma_bloque }} ({{ b.num_items }} ítems)</td>
+                    <td>{{ b.etiqueta }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<section class="card">
+    <h3>Detalle por ítem</h3>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>N°</th>
+                    <th>Ítem</th>
+                    <th>Respuesta</th>
+                    <th>Valor direccional</th>
+                    <th>Inverso</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for it in row.analisis.items %}
+                <tr>
+                    <td>{{ it.id }}</td>
+                    <td>{{ it.texto }}</td>
+                    <td>{{ it.respuesta_raw }}</td>
+                    <td>{{ it.puntuacion_direccional }}</td>
+                    <td>{% if it.inverso %}Sí{% else %}No{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_body %}
+<script src="{{ url_for('static', filename='js/admin.js') }}"></script>
+{% endblock %}

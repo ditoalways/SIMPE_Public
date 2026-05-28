@@ -1,0 +1,5 @@
+<nav class="admin-module-nav" aria-label="Módulos de administración">
+    <a class="admin-module-tab {% if modulo_activo == 'general' %}is-active{% endif %}" href="{{ url_for('admin_modulo', slug='general') }}">General</a>
+    <a class="admin-module-tab {% if modulo_activo == 'educacion' %}is-active{% endif %}" href="{{ url_for('admin_modulo', slug='educacion') }}">Institución educativa</a>
+    <a class="admin-module-tab {% if modulo_activo == 'empresa' %}is-active{% endif %}" href="{{ url_for('admin_modulo', slug='empresa') }}">Empresarial</a>
+</nav>

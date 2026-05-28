@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+
+{% block title %}Cuestionario SIMPE | SIMPE{% endblock %}
+
+{% block content %}
+
+<section class="card">
+    <h2>Cuestionario</h2>
+
+    <p>
+        Responde las siguientes <strong>20 preguntas</strong>
+        con una valoración del <strong>1 al 5</strong>,
+        según cómo te hayas sentido en los
+        <strong>últimos 7 días</strong>.
+    </p>
+</section>
+
+<form method="POST" class="simpe-form">
+
+    {% for item in items %}
+
+    <section class="card simpe-item">
+
+        <div class="simpe-item-head">
+
+            <span class="simpe-item-num">
+                {{ item.id }}
+            </span>
+
+            <p class="simpe-item-text">
+                {{ item.texto }}
+            </p>
+
+        </div>
+
+        <fieldset class="likert-row">
+
+            <legend class="sr-only">
+                Pregunta {{ item.id }}
+            </legend>
+
+            {% for val, label in likert %}
+
+            <label class="likert-option">
+
+                <input type="radio"
+                       name="item_{{ item.id }}"
+                       value="{{ val }}"
+                       required>
+
+                <span class="likert-val">
+                    {{ val }}
+                </span>
+
+                <span class="likert-lbl">
+                    {{ label }}
+                </span>
+
+            </label>
+
+            {% endfor %}
+
+        </fieldset>
+
+    </section>
+
+    {% endfor %}
+
+    <!-- NUEVO APARTADO DEL CASO -->
+
+    <section class="card caso-psicologico-card">
+
+        <div class="caso-top">
+
+            <h3>Cuéntanos cómo te sientes</h3>
+
+            <span class="caso-badge">
+                Opcional
+            </span>
+
+        </div>
+
+        <p class="muted" style="margin-bottom:18px;">
+
+            Puedes escribir lo que estás viviendo actualmente,
+            cómo te has sentido emocionalmente,
+            problemas personales, familiares,
+            laborales o cualquier situación
+            que quieras que el psicólogo conozca.
+
+        </p>
+
+        <label class="caso-label">
+
+            Describe tu situación o caso
+
+            <textarea
+                name="caso_psicologico"
+                rows="8"
+                class="caso-textarea"
+                placeholder="Ejemplo: Me he sentido muy estresado últimamente, tengo problemas familiares y siento ansiedad constante..."
+            ></textarea>
+
+        </label>
+
+    </section>
+
+    <!-- FIN NUEVO APARTADO -->
+
+    <section class="card">
+
+        <div class="consent-block">
+
+            <label class="checkbox-row">
+
+                <input type="checkbox"
+                       name="acepto_tratamiento_cuestionario"
+                       value="1"
+                       required>
+
+                <span>
+                    Acepto el tratamiento de los datos derivados de mis respuestas
+                    para fines de evaluación psicosocial y estadísticos,
+                    según lo descrito en la
+                    <a href="{{ url_for('guest_informacion_legal') }}">
+                        información legal
+                    </a>.
+                </span>
+
+            </label>
+
+        </div>
+
+        <div class="row-between" style="margin-top: 14px;">
+
+            <a class="btn btn-secondary"
+               href="{{ url_for('guest_pre') }}">
+                Volver
+            </a>
+
+            <button class="btn" type="submit">
+                Enviar respuestas
+            </button>
+
+        </div>
+
+    </section>
+
+</form>
+
+{% endblock %}
+
+{% block extra_body %}
+
+<style>
+
+.caso-psicologico-card{
+    border-radius:24px;
+    border:1px solid #dbeafe;
+    background:linear-gradient(180deg,#ffffff 0%,#f8fbff 100%);
+}
+
+.caso-top{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:14px;
+    margin-bottom:12px;
+}
+
+.caso-top h3{
+    margin:0;
+    color:#0f172a;
+    font-size:24px;
+}
+
+.caso-badge{
+    background:#dbeafe;
+    color:#1d4ed8;
+    padding:8px 14px;
+    border-radius:999px;
+    font-size:13px;
+    font-weight:700;
+}
+
+.caso-label{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    font-weight:600;
+    color:#0f172a;
+}
+
+.caso-textarea{
+    width:100%;
+    min-height:220px;
+    border-radius:18px;
+    border:1px solid #cbd5e1;
+    padding:18px;
+    resize:vertical;
+    font-size:15px;
+    line-height:1.7;
+    background:#fff;
+    transition:.2s ease;
+}
+
+.caso-textarea:focus{
+    outline:none;
+    border-color:#2563eb;
+    box-shadow:0 0 0 4px rgba(37,99,235,.12);
+}
+
+</style>
+
+{% endblock %}
