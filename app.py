@@ -2132,4 +2132,12 @@ def admin_evaluacion_detalle(eid):
 iniciar_planificador_seguimiento()
  
 if __name__ == "__main__":
-    app.run(debug=True)
+    import argparse
+    import os
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--host', default=os.getenv('HOST', '0.0.0.0'))
+    parser.add_argument('--port', type=int, default=int(os.getenv('PORT', 5000)))
+    args = parser.parse_args()
+
+    app.run(host=args.host, port=args.port, debug=True)
