@@ -31,11 +31,11 @@ def institucion_id_desde_entorno(entorno: str) -> int:
 
 def _db_config() -> dict[str, Any]:
     return {
-        "host": os.getenv("DB_HOST", "127.0.0.1"),
-        "port": int(os.getenv("DB_PORT", "3306")),
-        "user": os.getenv("DB_USER", "root"),
-        "password": os.getenv("DB_PASSWORD", ""),
-        "database": os.getenv("DB_NAME", "simpe_db"),
+        "host": os.getenv("MYSQLHOST", "127.0.0.1"),
+        "port": int(os.getenv("MYSQLPORT", "3306")),
+        "user": os.getenv("MYSQLUSER", "root"),
+        "password": os.getenv("MYSQLPASSWORD", ""),
+        "database": os.getenv("MYSQLDATABASE", "simpe_db"),
         "charset": "utf8mb4",
         "cursorclass": DictCursor,
         "autocommit": False,
